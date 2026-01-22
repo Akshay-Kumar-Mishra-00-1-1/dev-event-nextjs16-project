@@ -81,7 +81,9 @@ const EventSchema = new Schema<IEvent>(
       type: [String],
       required: [true, 'Agenda is required'],
       validate: {
-        validator: (v: string[]) => Array.isArray(v) && v.length > 0,
+        validator: function(v: string[]) {
+          return Array.isArray(v) && v.length > 0;
+        },
         message: 'Agenda must contain at least one item',
       },
     },
@@ -94,7 +96,9 @@ const EventSchema = new Schema<IEvent>(
       type: [String],
       required: [true, 'Tags are required'],
       validate: {
-        validator: (v: string[]) => Array.isArray(v) && v.length > 0,
+        validator: function(v: string[]) {
+          return Array.isArray(v) && v.length > 0;
+        },
         message: 'Tags must contain at least one item',
       },
     },
@@ -113,7 +117,7 @@ EventSchema.index({ slug: 1 });
  * 2. Normalize date to ISO format
  * 3. Normalize time to consistent 24-hour format
  */
-EventSchema.pre('save', function (next) {
+EventSchema.pre('save', async function () {
   // Generate slug only if title is new or modified
   if (this.isModified('title')) {
     this.slug = this.title
@@ -128,7 +132,7 @@ EventSchema.pre('save', function (next) {
   if (this.isModified('date')) {
     const dateObj = new Date(this.date);
     if (isNaN(dateObj.getTime())) {
-      return next(new Error('Invalid date format'));
+      throw new Error('Invalid date format');
     }
     this.date = dateObj.toISOString().split('T')[0];
   }
@@ -149,15 +153,18 @@ EventSchema.pre('save', function (next) {
 
         this.time = `${hours.toString().padStart(2, '0')}:${minutes}`;
       } else {
-        return next(new Error('Invalid time format. Use HH:MM or HH:MM AM/PM'));
+        throw new Error('Invalid time format. Use HH:MM or HH:MM AM/PM');
       }
     }
   }
-
-  next();
 });
 
 // Use existing model if available (prevents recompilation in development)
-const Event = models.Event || model<IEvent>('Event', EventSchema);
+// Delete the model if it exists to prevent hook conflicts in dev mode
+if (models.Event) {
+  delete models.Event;
+}
+
+const Event = model<IEvent>('Event', EventSchema);
 
 export default Event;

@@ -56,6 +56,14 @@ export const events: EventItems[] = [
     location: "San Francisco, CA",
     date: "October 18-20, 2026",
     time: "8:00 AM - 6:00 PM"
+  },
+  {
+    image: "/images/event-full.png",
+    title: "Open Source Summit North America 2026",
+    slug: "open-source-summit-north-america-2026",
+    location: "Vancouver, Canada",
+    date: "June 21-22, 2026",
+    time: "9:00 AM - 6:00 PM"
   }
 ];
 
